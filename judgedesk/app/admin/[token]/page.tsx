@@ -142,7 +142,9 @@ export default async function AdminPage({
                   </tr>
                 </thead>
                 <tbody>
-                  {result.rows.map((r) => (
+                  {roundPeople.map((person) => {
+                    const r = result.rows.find((x) => x.participant.id === person.id)!;
+                    return (
                     <tr key={r.participant.id}>
                       <td>{r.participant.name}</td>
                       {state.judges.map((j) => (
@@ -151,7 +153,8 @@ export default async function AdminPage({
                         </td>
                       ))}
                     </tr>
-                  ))}
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
