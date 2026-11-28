@@ -1,6 +1,6 @@
 import { findJudge, loadState, openRound } from "@/lib/events";
 import { participantsInRound } from "@/lib/scoring";
-import { saveJudgeScores } from "./actions";
+import ScoreForm from "./ScoreForm";
 
 export const dynamic = "force-dynamic";
 
@@ -9,7 +9,7 @@ export default async function JudgePage({
   searchParams,
 }: {
   params: Promise<{ token: string }>;
-  searchParams: Promise<{ msg?: string; saved?: string; p?: string }>;
+  searchParams: Promise<{ msg?: string }>;
 }) {
   const { token } = await params;
   const sp = await searchParams;
@@ -66,33 +66,15 @@ export default async function JudgePage({
       {people.length === 0 && <p className="muted">No participants in this round yet.</p>}
 
       {people.map((p) => (
-        <form key={p.id} action={saveJudgeScores.bind(null, token, p.id)} className="card">
-          <div className="row between">
-            <h2>{p.name}</h2>
-            {done(p.id) ? <span className="chip ok">✓ scored</span> : <span className="chip">to score</span>}
-          </div>
-          {sp.saved === p.id && <div className="banner ok">Saved.</div>}
-          <div className="grid-crit">
-            {crits.map((c) => (
-              <label key={c.id}>
-                <span>
-                  {c.name} <small className="muted">/ {c.max_score}</small>
-                </span>
-                <input
-                  type="number"
-                  name={`c_${c.id}`}
-                  inputMode="decimal"
-                  step="0.5"
-                  min={0}
-                  max={c.max_score}
-                  defaultValue={mine.get(`${p.id}|${c.id}`)}
-                  placeholder="–"
-                />
-              </label>
-            ))}
-          </div>
-          <button type="submit">{done(p.id) ? "Update scores" : "Save scores"}</button>
-        </form>
+        <ScoreForm
+          key={p.id}
+          token={token}
+          participantId={p.id}
+          name={p.name}
+          done={done(p.id)}
+          crits={crits.map((c) => ({ id: c.id, name: c.name, max_score: c.max_score }))}
+          values={Object.fromEntries(crits.map((c) => [c.id, mine.get(`${p.id}|${c.id}`)]))}
+        />
       ))}
     </main>
   );
